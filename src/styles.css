@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Cool Carbon Slate & Studio Sapphire System */
+  --color-bg-primary: #0b0d10;
+  --color-bg-secondary: #13161b;
+  --color-bg-tertiary: #1b1f27;
+  --color-text-main: #f3f5f8;
+  --color-text-muted: #8f98a8;
+  --color-accent-red: #3b82f6;
+  --color-accent-red-hover: #60a5fa;
+  --color-brand-primary: #3b82f6;
+  --color-brand-light: #60a5fa;
+  --color-brand-deep: #2563eb;
+  --color-border-subtle: rgba(255, 255, 255, 0.06);
+  --color-border-color: rgba(255, 255, 255, 0.09);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-bg-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg-primary);
+    background-image:
+      radial-gradient(ellipse 80% 42% at 15% -12%, rgba(59, 130, 246, 0.065), transparent 60%),
+      radial-gradient(ellipse 65% 36% at 85% -10%, rgba(148, 163, 184, 0.04), transparent 58%);
+    background-attachment: fixed;
+    color: var(--color-text-main);
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  mat-icon {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1 !important;
+  }
+
+  button, a {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid rgba(96, 165, 250, 0.72);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-gradient-bg {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 58%, #1d4ed8 100%);
+}
+
+.brand-gradient-text {
+  background: linear-gradient(135deg, #dbeafe 0%, #93c5fd 42%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Streamly Motion System (Compositor-Only) */
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes progressShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes softFloatIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-page-in {
+  animation: pageFadeSlide 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-panel-in {
+  animation: pageFadeSlide 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-in {
+  animation: cardStaggerIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalPanelIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-popover-in {
+  animation: popoverIn 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideDown 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-soft-in {
+  animation: softFloatIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-progress-shimmer {
+  background-image: linear-gradient(90deg, #2563eb 0%, #93c5fd 48%, #3b82f6 100%);
+  background-size: 200% 100%;
+  animation: progressShimmer 1.8s linear infinite;
+}
+
+.press-scale {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.press-scale:active {
+  transform: scale(0.965);
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Refined obsidian scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 165, 250, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-in,
+  .animate-panel-in,
+  .animate-card-in,
+  .animate-modal-backdrop,
+  .animate-modal-in,
+  .animate-popover-in,
+  .animate-toast-in,
+  .animate-soft-in,
+  .animate-progress-shimmer {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

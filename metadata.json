@@ -1,0 +1,9 @@
+{
+  "name": "Streamly",
+  "description": "A refined dark-cinema video platform with real synced captions, live transcription, playlists, uploads, and subscriptions.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

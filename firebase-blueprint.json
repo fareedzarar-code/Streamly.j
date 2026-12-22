@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "bio": { "type": "string" },
+        "subscriberCount": { "type": "number", "minimum": 0 },
+        "createdAt": { "type": "number", "description": "Timestamp" },
+        "updatedAt": { "type": "number", "description": "Timestamp" }
+      },
+      "required": ["username", "createdAt"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Video metadata",
+      "type": "object",
+      "properties": {
+        "uploaderId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "views": { "type": "number", "minimum": 0 },
+        "likes": { "type": "number", "minimum": 0 },
+        "dislikes": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["processing", "ready", "moderated"] },
+        "duration": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uploaderId", "title", "status", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "User comment on a video",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "content": { "type": "string", "maxLength": 10000 },
+        "likes": { "type": "number", "minimum": 0 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["videoId", "authorId", "content", "createdAt"]
+    },
+    "Interaction": {
+      "title": "Interaction",
+      "description": "Like or Dislike on a video or comment",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "resourceId": { "type": "string" },
+        "type": { "type": "string", "enum": ["video", "comment"] },
+        "value": { "type": "number", "enum": [1, -1] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "resourceId", "type", "value", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription to a channel",
+      "type": "object",
+      "properties": {
+        "subscriberId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["subscriberId", "channelId", "createdAt"]
+    },
+    "WatchHistory": {
+      "title": "WatchHistory",
+      "description": "YouTube video watch history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "uploaderName": { "type": "string" },
+        "duration": { "type": "number" },
+        "views": { "type": "number" },
+        "watchedAt": { "type": "number" }
+      },
+      "required": ["id", "watchedAt"]
+    },
+    "LikedVideo": {
+      "title": "LikedVideo",
+      "description": "Liked videos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "uploaderName": { "type": "string" },
+        "duration": { "type": "number" },
+        "views": { "type": "number" },
+        "likedAt": { "type": "number" }
+      },
+      "required": ["id", "likedAt"]
+    },
+    "WatchLater": {
+      "title": "WatchLater",
+      "description": "Videos saved for later",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "uploaderName": { "type": "string" },
+        "duration": { "type": "number" },
+        "views": { "type": "number" },
+        "savedAt": { "type": "number" }
+      },
+      "required": ["id", "savedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User created playlist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "videoCount": { "type": "number" },
+        "videos": { "type": "array" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "title", "createdAt"]
+    },
+    "SubtitleCache": {
+      "title": "SubtitleCache",
+      "description": "Cached voice-to-subtitle transcription chunks",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "chunks": { "type": "array" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["videoId", "chunks", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Public user profiles"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Uploaded videos"
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on a video"
+    },
+    "/users/{userId}/interactions/{interactionId}": {
+      "schema": { "$ref": "#/entities/Interaction" },
+      "description": "User likes and dislikes"
+    },
+    "/users/{userId}/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Channels a user is subscribed to"
+    },
+    "/users/{userId}/history/{videoId}": {
+      "schema": { "$ref": "#/entities/WatchHistory" },
+      "description": "User watch history"
+    },
+    "/users/{userId}/liked/{videoId}": {
+      "schema": { "$ref": "#/entities/LikedVideo" },
+      "description": "User liked videos"
+    },
+    "/users/{userId}/watchLater/{videoId}": {
+      "schema": { "$ref": "#/entities/WatchLater" },
+      "description": "User watch later queue"
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "User custom playlists"
+    },
+    "/subtitles/{videoId}": {
+      "schema": { "$ref": "#/entities/SubtitleCache" },
+      "description": "Voice-to-subtitle cached transcriptions"
+    }
+  }
+}

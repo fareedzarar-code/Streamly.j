@@ -1,0 +1,146 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isValidId(id) { return id is string && id.size() > 0 && id.size() <= 128; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSystemTime(val) { return val == request.time; }
+    
+    // --- Validation Helpers ---
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['username', 'createdAt']) &&
+             data.username is string &&
+             data.username.size() >= 1 && data.username.size() <= 60 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 1000)) &&
+             (!('subscriberCount' in data) || data.subscriberCount is number) &&
+             isSystemTime(data.createdAt);
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasAll(['uploaderId', 'title', 'status', 'createdAt']) &&
+             data.uploaderId == request.auth.uid &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             (!('description' in data) || data.description is string) &&
+             (!('videoUrl' in data) || data.videoUrl is string) &&
+             (!('thumbnailUrl' in data) || data.thumbnailUrl is string) &&
+             (!('views' in data) || data.views is number) &&
+             (!('likes' in data) || data.likes is number) &&
+             (!('dislikes' in data) || data.dislikes is number) &&
+             isSystemTime(data.createdAt);
+    }
+
+    function isValidComment(data, vId) {
+      return data.keys().hasAll(['videoId', 'authorId', 'content', 'createdAt']) &&
+             data.videoId == vId &&
+             data.authorId == request.auth.uid &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 5000 &&
+             isSystemTime(data.createdAt);
+    }
+
+    function isValidSubscription(data) {
+      // Simplified validation for subscriptions
+      return data.keys().hasAll(['channelId', 'subscribedAt']) &&
+             data.channelId is string &&
+             isSystemTime(data.subscribedAt);
+    }
+
+    function isValidHistory(data) {
+      // History needs to be flexible for YT and local videos
+      return ('watchedAt' in data) && isSystemTime(data.watchedAt);
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if (isOwner(userId) && 
+                       (incoming().diff(existing()).affectedKeys().hasOnly(['username', 'displayName', 'photoURL', 'bio', 'updatedAt', 'subscriberCount'])) &&
+                       (!('updatedAt' in incoming()) || isSystemTime(incoming().updatedAt)))
+                       ||
+                       (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['subscriberCount']));
+      
+      match /subscriptions/{subId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidSubscription(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      match /history/{videoId} {
+        allow read: if isOwner(userId);
+        // We use allow write here to handle both create and update (merge: true)
+        allow write: if isOwner(userId) && isValidHistory(incoming());
+        allow delete: if isOwner(userId);
+      }
+      
+      match /liked/{videoId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+
+      match /watchLater/{videoId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+
+      match /playlists/{playlistId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+
+      match /likedComments/{commentId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+
+      match /interactions/{interactionId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+      }
+    }
+
+    match /videos/{videoId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidVideo(incoming());
+      
+      allow update: if (
+        // Owner update
+        (isOwner(existing().uploaderId) && 
+         (!('updatedAt' in incoming()) || isSystemTime(incoming().updatedAt))) 
+        ||
+        // Public (Metrics) - but only these specific keys
+        (incoming().diff(existing()).affectedKeys().hasOnly(['views', 'likes', 'dislikes']))
+      );
+
+      allow delete: if isOwner(existing().uploaderId);
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn() && isValidComment(incoming(), videoId);
+        allow update: if isOwner(existing().authorId) && 
+                         incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']) &&
+                         (!('updatedAt' in incoming()) || isSystemTime(incoming().updatedAt));
+        allow delete: if isOwner(existing().authorId) || isOwner(get(/databases/$(database)/documents/videos/$(videoId)).data.uploaderId);
+      }
+    }
+
+    // --- Voice-to-Subtitle AI Cache ---
+    match /subtitles/{videoId} {
+      allow read: if true;
+      allow create, update: if isValidId(videoId) &&
+                               incoming().keys().hasAll(['videoId', 'chunks', 'createdAt']) &&
+                               incoming().videoId == videoId &&
+                               incoming().chunks is list &&
+                               incoming().chunks.size() <= 2000;
+      allow delete: if false;
+    }
+  }
+}
